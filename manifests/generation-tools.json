@@ -49,6 +49,7 @@
                 "z-turbo",
                 "z-image",
                 "krea-2-turbo",
+                "ming-image-design",
                 "moss-image",
                 "moss-image-8step",
                 "flux-3-klein",
@@ -141,6 +142,10 @@
                 "max"
               ],
               "description": "Optional GPT Image rendering quality. Only set it when the user explicitly asks for low/fast, medium/balanced, high/final, xhigh/extra high, or max/maximum quality; xhigh and max require GPT Image 2.5 Sunburst or Flare. Provider-chosen (auto) quality is never used. Otherwise omit it and let the host app media quality setting map Fast to low, HQ to medium, and Pro to high. The same quality label does not promise equivalent results across models."
+            },
+            "transparentBackground": {
+              "type": "boolean",
+              "description": "Ming Image 0.2 Design only. Set true for a transparent background. Use PNG or WebP."
             },
             "outputFormat": {
               "type": "string",
