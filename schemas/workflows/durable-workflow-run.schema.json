@@ -43,6 +43,7 @@
               "image_to_3d",
               "remove_background",
               "segment_image",
+              "decompose_image",
               "upscale_video",
               "refine_result",
               "animate_photo",

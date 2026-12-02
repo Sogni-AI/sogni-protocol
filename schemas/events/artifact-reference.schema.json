@@ -16,7 +16,21 @@
     "sizeBytes": { "type": "number" },
     "toolName": { "type": "string" },
     "stepId": { "type": "string" },
+    "projectId": { "type": "string" },
+    "imgID": { "type": "string" },
+    "role": { "enum": ["composite", "layer"] },
+    "index": { "type": "integer", "minimum": 1 },
+    "zIndex": { "type": "integer", "minimum": 1 },
     "metadata": { "type": "object", "additionalProperties": true }
   },
-  "required": ["id", "kind", "url"]
+  "required": ["id", "kind", "url"],
+  "dependentSchemas": {
+    "role": {
+      "required": ["projectId", "imgID"],
+      "properties": { "kind": { "const": "image" } },
+      "if": { "properties": { "role": { "const": "layer" } } },
+      "then": { "required": ["index", "zIndex"] },
+      "else": { "not": { "anyOf": [{ "required": ["index"] }, { "required": ["zIndex"] }] } }
+    }
+  }
 }
