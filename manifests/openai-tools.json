@@ -427,47 +427,37 @@
       "type": "function",
       "function": {
         "name": "generate_speech",
-        "description": "Turn written words into spoken audio. Use when the user wants something read aloud, a narration, a voiceover, a line of dialogue, an audiobook passage, or a voice cloned from a recording they uploaded. This tool speaks text; it does not compose music — use generate_music for songs and instrumentals.",
+        "description": "Turn written words into spoken audio for narration, voiceover, dialogue, or voice cloning. Speaks text only; use generate_music for songs or generate_audio for soundtracks/stems.",
         "parameters": {
           "type": "object",
           "properties": {
             "prompt": {
               "type": "string",
-              "description": "The exact words to be spoken, verbatim. This is NOT a description of the audio: whatever is written here is read aloud character for character. \"a calm woman reading the news\" would be spoken as those seven words — put that in voiceDescription instead and write the actual news copy here.\n\nLITERAL PROMPT OVERRIDE: If the user explicitly says not to modify the prompt, or to use it exactly/verbatim/as-is, copy the identified prompt text verbatim instead of applying these construction rules unless a hard requirement is missing.\n\nPunctuation is prosody: full stops, commas, question marks and ellipses control pauses and intonation, so keep them. Write numbers, dates, currency and abbreviations the way they should be said (\"nineteen eighty-four\", \"twelve dollars fifty\", \"Doctor Chen\") when the plain form would be ambiguous. Line breaks are not pauses; use punctuation.\n\nIf the user asks for a script rather than supplying one — \"read me a poem about the sea\", \"record an intro for my podcast\" — write the words first and pass them here. compose_script is for longer or structured pieces; a sentence or two you can simply write.\n\nLimit 4096 characters, roughly five minutes of speech. A longer script is refused rather than cut off mid-sentence, so split it across several calls at a natural break.",
-              "maxLength": 4096
+              "description": "Exact verbatim words to speak (not an audio description — put delivery notes in voiceDescription). LITERAL PROMPT OVERRIDE: if the user asks for exact/verbatim text, copy it unchanged. Punctuation controls pauses; spell out ambiguous numbers/dates/abbreviations. Limit: 4,096 chars (Qwen3-TTS) or 10,000 chars (Seed TTS 3.0; supports 82 inline cues like [laughs], [whispers]).",
+              "maxLength": 10000
             },
             "model": {
               "type": "string",
               "enum": [
                 "voice",
                 "clone",
-                "design"
+                "design",
+                "seed-tts"
               ],
-              "description": "Which speech model to use, chosen by what the user gave you. \"voice\" (default): one of nine studio voices, optionally restyled by voiceDescription — the right choice for narration, voiceover and dialogue when no particular person is being imitated. \"clone\": reproduces a specific voice from a recording the user uploaded; requires voiceSourceIndex. \"design\": invents a speaker who does not exist from a written description; requires voiceDescription and takes no recording. Pick \"clone\" whenever the user uploads a voice clip and asks for that person, and \"design\" when they describe a speaker instead of choosing one."
+              "description": "\"voice\" (default, Qwen3-TTS): 9 studio voices, optionally restyled by voiceDescription. \"clone\" (Qwen3-TTS): clone from voiceSourceIndex. \"design\" (Qwen3-TTS): invent a speaker from voiceDescription. \"seed-tts\" (Seed TTS 3.0, Premium Spark, opt-in): 520 voices, acting notes, 82 inline cues, word captions, SSML, or saved privateVoiceId; pick only when the user asks for Seed TTS 3.0 or its exclusive features."
             },
             "voice": {
               "type": "string",
-              "enum": [
-                "serena",
-                "vivian",
-                "uncle_fu",
-                "ryan",
-                "aiden",
-                "ono_anna",
-                "sohee",
-                "eric",
-                "dylan"
-              ],
-              "description": "Studio voice to speak in. Only used when model=\"voice\". Female: serena (English), vivian (Chinese), ono_anna (Japanese), sohee (Korean). Male: ryan, aiden, eric, dylan (English), uncle_fu (older, Chinese). Every voice speaks all supported languages — the note above describes the accent it carries, not a limit on what it can read. Default: serena."
+              "description": "Preset voice ID. For model=\"voice\": serena (default), vivian, ono_anna, sohee, ryan, aiden, eric, dylan, uncle_fu. For model=\"seed-tts\": any Seed TTS 3.0 preset voice ID (omit for default; omit when privateVoiceId is set)."
             },
             "voiceDescription": {
               "type": "string",
-              "description": "How the line should be delivered, or who should deliver it. With model=\"voice\" this restyles the chosen voice without changing who it is: \"whispering, close to the microphone\", \"furious\", \"reading a bedtime story\", \"like a sports commentator\". With model=\"design\" this is required and describes a speaker to invent: age, gender, accent, timbre, pace, mood, and recording space — \"a warm, unhurried narrator in her forties with a faint Scottish lilt, close-miked in a quiet room\". Describe one coherent person; contradictory directions produce a voice that shifts mid-sentence. Not accepted with model=\"clone\", where the recording defines the voice. Limit 512 characters.",
+              "description": "Delivery notes or speaker design. With \"voice\" or \"seed-tts\", directs emotion/pacing/style (\"whispering\", \"furious\", \"warm narrator\"). With \"design\", required description of the speaker to invent. Not accepted with \"clone\". Limit 512 chars.",
               "maxLength": 512
             },
             "voiceSourceIndex": {
               "type": "number",
-              "description": "Which audio holds the voice to clone, using the same numbering every other tool uses for audio: negative indices are uploads (-1 = first/primary upload, -2 = second upload, and so on) and 0-based non-negative indices are audio generated earlier in this conversation. A clip the user just uploaded is -1. Required when model=\"clone\" and ignored otherwise. The clip should be three to thirty seconds of one person speaking cleanly, with no music, no second speaker and no heavy room echo; anything past thirty seconds is trimmed."
+              "description": "Audio index for model=\"clone\": negative for uploads (-1 = first upload), 0-based for generated audio. Clean 3-30s single-speaker clip. Ignored for other modes."
             },
             "voice_source_url": {
               "type": "string",
@@ -475,40 +465,66 @@
             },
             "voiceTranscript": {
               "type": "string",
-              "description": "The exact words spoken in the uploaded clip, when model=\"clone\". Supplying it lets the model condition on the recording itself rather than on a speaker fingerprint alone, which is markedly closer to the source — set it whenever the user tells you what the clip says or the transcript is otherwise known. Omitting it still produces a recognisable clone, just a looser one. Limit 1024 characters.",
+              "description": "Exact words spoken in the reference clip for model=\"clone\" (improves fidelity). Limit 1,024 chars.",
               "maxLength": 1024
             },
             "language": {
               "type": "string",
-              "enum": [
-                "auto",
-                "english",
-                "chinese",
-                "japanese",
-                "korean",
-                "german",
-                "french",
-                "russian",
-                "portuguese",
-                "spanish",
-                "italian"
-              ],
-              "description": "Language of the script. Default \"auto\", which infers it from the text and is the only setting that reads a code-switched line correctly. Pin a language only when auto mis-reads a name, a loanword, or a passage that is ambiguous between two of them. Cloning is cross-lingual: an English reference clip can read Japanese in the same voice."
+              "description": "Script language; default \"auto\". Qwen3-TTS: auto, english, chinese, japanese, korean, german, french, russian, portuguese, spanish, italian. Seed TTS 3.0: auto or BCP-47 code across 119 languages/dialects."
             },
             "creativity": {
               "type": "number",
               "minimum": 0.1,
               "maximum": 2,
-              "description": "Speech delivery variation from 0.1 to 2; default 0.9."
+              "description": "Qwen3-TTS delivery variation from 0.1 to 2; default 0.9."
             },
             "outputFormat": {
               "type": "string",
               "enum": [
                 "wav",
                 "mp3",
-                "flac"
+                "flac",
+                "ogg"
               ],
-              "description": "Audio file format; default wav."
+              "description": "Audio format. Default wav (Qwen3-TTS: wav/mp3/flac; Seed TTS 3.0: mp3/wav/ogg)."
+            },
+            "speechDelivery": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Seed TTS 3.0 delivery sliders.",
+              "properties": {
+                "speed": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 2
+                },
+                "volume": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 2
+                },
+                "pitch": {
+                  "type": "integer",
+                  "minimum": -12,
+                  "maximum": 12
+                }
+              }
+            },
+            "speechCaptions": {
+              "type": "boolean",
+              "description": "Seed TTS 3.0 only: return word-timed SRT and JSON captions."
+            },
+            "privateVoiceId": {
+              "type": "string",
+              "description": "Seed TTS 3.0 only: enrolled private voice UUID (mutually exclusive with voice)."
+            },
+            "inputFormat": {
+              "type": "string",
+              "enum": [
+                "text",
+                "ssml"
+              ],
+              "description": "Seed TTS 3.0 only: \"text\" (default) or \"ssml\" for SSML pauses/prosody."
             },
             "seed": {
               "type": "integer",
@@ -518,14 +534,15 @@
             },
             "numberOfVariations": {
               "type": "number",
-              "description": "Number of takes (1-16). Each take is a separate read of the same script with the same voice, differing only in delivery. Use more than 1 when the user asks for options or alternate reads. Default: 1.",
+              "description": "Number of takes (1-16). Default: 1.",
               "minimum": 1,
               "maximum": 16
             }
           },
           "required": [
             "prompt"
-          ]
+          ],
+          "additionalProperties": false
         }
       }
     },
@@ -1110,9 +1127,11 @@
                 "detailer",
                 "outpaint",
                 "inpaint",
-                "seedance-v2v"
+                "seedance-v2v",
+                "hed",
+                "mlsd"
               ],
-              "description": "How the source video and reference image interact. Pick by user intent:\n• \"animate-move\" (DEFAULT) — WAN 2.2 Animate Move. Applies camera movement and motion from the source video to the reference image, bringing a still photo to life. Requires sourceImageIndex.\n• \"animate-replace\" — WAN 2.2 Animate Replace. Replaces the subject in the source video with the person/character from the reference image, keeping the video's background and motion. Requires sourceImageIndex.\n• \"canny\" — LTX 2.5 (default) or 2.3 edge-detection control. Best for restyling while preserving exact composition and silhouettes. Video-only.\n• \"pose\" — LTX 2.5 (default) or 2.3 skeletal tracking. Best for transferring the person/character from a required reference image while keeping the source video's motion. Requires sourceImageIndex (or the sole available reference image).\n• \"depth\" — LTX 2.5 (default) or 2.3 depth-map control. Best for scenes with perspective, camera movement, or volumetric content. Video-only.\n• \"detailer\" — LTX 2.5 (default) or 2.3 quality enhancement. Describe the original scene with quality qualifiers and do not request content changes.\n• \"outpaint\" — distilled LTX 2.5 (default) or LTX 2.3 canvas extension. Set outpaintPosition and optionally outpaintAspectRatio; Pro/dev is not supported for this mode.\n• \"inpaint\" — distilled LTX 2.5 (default) or LTX 2.3 masked region regeneration. Set maskImageIndex when supplied; Pro/dev is not supported for this mode.\n• \"seedance-v2v\" — ByteDance Seedance 2.0 video-to-video. Use only when the user explicitly asks for Seedance on the uploaded source video, such as a Seedance upscale, enhance, remaster, restyle, or transform. High-fidelity quality, native audio, time-coded scene control. Seedance V2V reads @Video1 holistically. Use it for restyling, motion transfer, extension, subject replacement, or scene transformation, and assign @Video1 a clear role such as source clip, camera movement, action timing, edit rhythm, or continuation anchor. Distinct from canny/depth/pose which use control-net constraints — Seedance treats the reference video holistically.\nCanny vs depth: canny preserves silhouettes and fine outlines — pick it for subject-led scenes and graphic restyles. Depth preserves 3D structure — pick it for scenes where the camera moves or spatial layout matters more than edge fidelity. Default: \"animate-move\"."
+              "description": "How the source video and reference image interact. Pick by user intent:\n• \"animate-move\" (DEFAULT) — WAN 2.2 Animate Move. Applies camera movement and motion from the source video to the reference image, bringing a still photo to life. Requires sourceImageIndex.\n• \"animate-replace\" — WAN 2.2 Animate Replace. Replaces the subject in the source video with the person/character from the reference image, keeping the video's background and motion. Requires sourceImageIndex.\n• \"canny\" — LTX 2.5 (default), LTX 2.3, or MiniMax H3 Control edge-detection control. Best for restyling while preserving exact composition and silhouettes.\n• \"pose\" — LTX 2.5/2.3 skeletal tracking (requires sourceImageIndex) or MiniMax H3 Control pose tracking (body, hands, face; optional look reference image).\n• \"depth\" — LTX 2.5 (default), LTX 2.3, or MiniMax H3 Control depth-map control. Best for scenes with perspective, camera movement, or volumetric content.\n• \"hed\" — MiniMax H3 Control soft-edge guidance (preserves gentle contours and lighting).\n• \"mlsd\" — MiniMax H3 Control straight-line/architectural guidance.\n• \"detailer\" — LTX 2.5 (default) or 2.3 quality enhancement. Describe the original scene with quality qualifiers and do not request content changes.\n• \"outpaint\" — distilled LTX 2.5 (default) or LTX 2.3 canvas extension. Set outpaintPosition and optionally outpaintAspectRatio; Pro/dev is not supported for this mode.\n• \"inpaint\" — distilled LTX 2.5/2.3 or MiniMax H3 Control masked region regeneration. Set maskImageIndex or maskVideoIndex (moving mask video from segment_video) when supplied.\n• \"seedance-v2v\" — ByteDance Seedance 2.0 video-to-video. Use only when the user explicitly asks for Seedance on the uploaded source video, such as a Seedance upscale, enhance, remaster, restyle, or transform. High-fidelity quality, native audio, time-coded scene control. Seedance V2V reads @Video1 holistically. Use it for restyling, motion transfer, extension, subject replacement, or scene transformation, and assign @Video1 a clear role such as source clip, camera movement, action timing, edit rhythm, or continuation anchor. Distinct from canny/depth/pose which use control-net constraints — Seedance treats the reference video holistically.\nCanny vs depth: canny preserves silhouettes and fine outlines — pick it for subject-led scenes and graphic restyles. Depth preserves 3D structure — pick it for scenes where the camera moves or spatial layout matters more than edge fidelity. Default: \"animate-move\"."
             },
             "negativePrompt": {
               "type": "string",
@@ -1130,9 +1149,10 @@
                 "seedance2-5",
                 "seedance2-5-flash",
                 "seedance2-5-flash-uncensored",
-                "seedance2-5-uncensored"
+                "seedance2-5-uncensored",
+                "minimax-h3-control"
               ],
-              "description": "Model selector for this video-to-video request. Usually omit: non-Seedance controls default to \"ltx25-v2v\"; use \"ltx23-v2v\" only for rollback. LTX 2.5 Fast, HQ, and Pro currently use the release-validated official Distilled workflow for canny, pose, depth, detailer, inpaint, and outpaint. Dev is not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. For controlMode=\"seedance-v2v\", Seedance quality is selected only by model: use \"seedance2-mini\" for faster/lower-cost drafts and use \"seedance2\" for full-quality Seedance or 1080p/4K. \"seedance2-5\" supports 480p/720p/1080p/4K, 4-30s at 24 fps, native audio, and first/last-frame conditioning. Preserve the selected Seedance version for explicitly requested 4K. \"seedance2-5-uncensored\": Seedance 2.5 Uncensored — the uncensored variant of Seedance 2.5, with every mode, resolution, duration, reference limit, and output option described for \"seedance2-5\". Choose it only when the user asks for Seedance 2.5 Uncensored (including \"Seedance Uncensored\" or \"Seedance Spicy\") or for uncensored Seedance output; never swap it in for \"seedance2-5\" otherwise. Each account must accept a one-time likeness and consent agreement in the Sogni app before its first render; until then the job fails with error 4103, so tell the user to accept it in the Sogni app instead of retrying. \"seedance2-mini-uncensored\": Seedance 2.0 Mini Uncensored — the uncensored variant of Seedance 2.0 Mini, with every mode, resolution (480p/720p), duration (4-15s), reference limit, and output option of \"seedance2-mini\". Choose it only when the user asks for Seedance 2.0 Mini Uncensored (including \"Seedance Mini Uncensored\" or \"Seedance Mini Spicy\") or for uncensored Seedance Mini output; never swap it in for \"seedance2-mini\" or \"seedance2-5-uncensored\" otherwise. It shares the Seedance 2.5 Uncensored likeness and consent agreement: until the account accepts it in the Sogni app the job fails with error 4103, so tell the user to accept it there instead of retrying. Select seedance2-5-flash for Seedance 2.5 Flash at 480p or 720p, with 4 to 30 seconds of video."
+              "description": "Model selector for this video-to-video request. Usually omit: non-Seedance controls default to \"ltx25-v2v\"; use \"ltx23-v2v\" only for rollback. Select \"minimax-h3-control\" for MiniMax H3 Control (included in Unlimited; 5.17-15.08s at 480p/768p with synchronized stereo sound; supports depth, canny, hed, mlsd, pose, and masked inpaint with optional look reference image, still maskImageIndex, moving maskVideoIndex, or prepared controlVideoIndex; omit negativePrompt). LTX 2.5 Fast, HQ, and Pro currently use the release-validated official Distilled workflow for canny, pose, depth, detailer, inpaint, and outpaint. Dev is not publicly routed until upstream publishes and Sogni validates an official ComfyUI Dev recipe. For controlMode=\"seedance-v2v\", Seedance quality is selected only by model: use \"seedance2-mini\" for faster/lower-cost drafts and use \"seedance2\" for full-quality Seedance or 1080p/4K. \"seedance2-5\" supports 480p/720p/1080p/4K, 4-30s at 24 fps, native audio, and first/last-frame conditioning. Preserve the selected Seedance version for explicitly requested 4K. \"seedance2-5-uncensored\": Seedance 2.5 Uncensored — the uncensored variant of Seedance 2.5, with every mode, resolution, duration, reference limit, and output option described for \"seedance2-5\". Choose it only when the user asks for Seedance 2.5 Uncensored (including \"Seedance Uncensored\" or \"Seedance Spicy\") or for uncensored Seedance output; never swap it in for \"seedance2-5\" otherwise. Each account must accept a one-time likeness and consent agreement in the Sogni app before its first render; until then the job fails with error 4103, so tell the user to accept it in the Sogni app instead of retrying. \"seedance2-mini-uncensored\": Seedance 2.0 Mini Uncensored — the uncensored variant of Seedance 2.0 Mini, with every mode, resolution (480p/720p), duration (4-15s), reference limit, and output option of \"seedance2-mini\". Choose it only when the user asks for Seedance 2.0 Mini Uncensored (including \"Seedance Mini Uncensored\" or \"Seedance Mini Spicy\") or for uncensored Seedance Mini output; never swap it in for \"seedance2-mini\" or \"seedance2-5-uncensored\" otherwise. It shares the Seedance 2.5 Uncensored likeness and consent agreement: until the account accepts it in the Sogni app the job fails with error 4103, so tell the user to accept it there instead of retrying. Select seedance2-5-flash for Seedance 2.5 Flash at 480p or 720p, with 4 to 30 seconds of video."
             },
             "generateAudio": {
               "type": "boolean",
@@ -1196,11 +1216,54 @@
             "returnLastFrame": {
               "type": "boolean",
               "description": "Seedance 2.5 only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+            },
+            "controlStrength": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "MiniMax H3 Control guide strength (0-1, default 1)."
+            },
+            "controlVideoIndex": {
+              "type": "integer",
+              "description": "MiniMax H3 Control only: optional prepared guide-map video index (skips automatic map extraction; omit preprocess)."
+            },
+            "control_video_url": {
+              "type": "string",
+              "description": "REST alternative to controlVideoIndex: retrievable prepared control map video URL."
+            },
+            "maskVideoIndex": {
+              "type": "integer",
+              "description": "MiniMax H3 Control only: optional moving B&W mask video index (e.g. from segment_video). Mutually exclusive with maskImageIndex."
+            },
+            "mask_video_url": {
+              "type": "string",
+              "description": "REST alternative to maskVideoIndex: retrievable moving mask video URL."
+            },
+            "preprocess": {
+              "type": "boolean",
+              "description": "MiniMax H3 Control only: whether the worker extracts the guide map from the source video. Omit for inpaint or when controlVideoIndex is set."
+            },
+            "guidanceStart": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "MiniMax H3 Control only: fraction of denoising where control guidance starts (0-1, default 0)."
+            },
+            "guidanceEnd": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "MiniMax H3 Control only: fraction of denoising where control guidance ends (0-1, default 1)."
+            },
+            "preserveUnmasked": {
+              "type": "boolean",
+              "description": "MiniMax H3 Control only: preserve source pixels outside a still maskImageIndex (not valid with maskVideoIndex)."
             }
           },
           "required": [
             "prompt"
-          ]
+          ],
+          "additionalProperties": false
         }
       }
     },
@@ -2747,6 +2810,456 @@
               "layers"
             ]
           }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "segment_video",
+        "description": "Track and mask objects across a video with SAM 3.1 Video. Returns a lossless frame-aligned binary mask MP4 with the source video's exact dimensions, frame count, and timing (usable directly as a moving mask for MiniMax H3 Control). Coordinates are normalized 0-1. Supply a text description, positive points, boxes, a polygon mask, multi-object selections, or multi-frame keyframe prompts.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "videoSourceIndex": {
+              "type": "integer",
+              "description": "Source video index: negative indices select uploads (-1 is the first), non-negative indices select generated videos. Omit to use the latest video."
+            },
+            "source_video_url": {
+              "type": "string",
+              "description": "REST alternative: retrievable original video URL."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "description": "Object or concept to track across the video, such as the red suitcase."
+            },
+            "points": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "positive",
+                      "negative"
+                    ]
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "boxes": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x0": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y0": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "x1": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y1": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "label": {
+                    "type": "string",
+                    "enum": [
+                      "positive",
+                      "negative"
+                    ],
+                    "description": "Optional inclusion/exclusion label; defaults to positive."
+                  }
+                },
+                "required": [
+                  "x0",
+                  "y0",
+                  "x1",
+                  "y1"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "mask": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Drawn polygon region on frameIndex (normalized 0-1 [x, y] rings).",
+              "properties": {
+                "polygons": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "polygons"
+              ]
+            },
+            "frameIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 899,
+              "description": "0-based anchor frame index where selection applies. Default 0."
+            },
+            "objectIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 31,
+              "description": "Detected instance index to track when text matches several objects. Default 0."
+            },
+            "threshold": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Minimum detection confidence. Default 0.5."
+            },
+            "multimask": {
+              "type": "boolean",
+              "description": "Use multiple candidate masks for point selection."
+            },
+            "objects": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 16,
+              "description": "Track 2-16 separate objects merged into one union mask (requires combine=\"union\"). Mutually exclusive with top-level text/points/boxes/mask and frames.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "points": {
+                    "type": "array",
+                    "maxItems": 32,
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "boxes": {
+                    "type": "array",
+                    "maxItems": 16,
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "mask": {
+                    "type": "object"
+                  },
+                  "frameIndex": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 899
+                  },
+                  "objectIndex": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 31
+                  },
+                  "threshold": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "multimask": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "combine": {
+              "type": "string",
+              "enum": [
+                "union"
+              ],
+              "description": "Required with objects: merges all tracked object masks into one binary mask."
+            },
+            "frames": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 8,
+              "description": "Multi-frame corrections for one tracked object across 2-8 frames. Mutually exclusive with top-level selection fields and objects.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "frameIndex": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 899
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 240
+                  },
+                  "points": {
+                    "type": "array",
+                    "maxItems": 32,
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "boxes": {
+                    "type": "array",
+                    "maxItems": 16,
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "mask": {
+                    "type": "object"
+                  },
+                  "objectIndex": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 31
+                  },
+                  "threshold": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "multimask": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "frameIndex"
+                ]
+              }
+            },
+            "memory": {
+              "type": "string",
+              "enum": [
+                "chunk",
+                "anchor"
+              ],
+              "description": "Long-clip tracking memory mode: \"chunk\" (default) or \"anchor\" (re-seeds each 32-frame chunk from the anchor frame)."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "generate_audio",
+        "description": "Score a video with synced scenes and Foley, translate/dub a video performance, or separate an audio track into speech, music, and sound-effects stems using ByteDance Seed Audio 1.5 (Premium Spark). Use only when the user asks for Seed Audio 1.5, video soundtracking/Foley, video dubbing/translation, or audio stem separation; use generate_music for standalone songs and generate_speech for plain TTS.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "type": "string",
+              "enum": [
+                "generate",
+                "separate",
+                "translate"
+              ],
+              "description": "\"generate\" (default): create synced scenes, dialogue, ambience, and Foley from text and optional video/audio/image references. \"separate\": split one audio track into clean stems (speech, music, SFX) named in prompt. \"translate\": dub/translate a reference video into dubbing.targetLanguage (omit prompt)."
+            },
+            "model": {
+              "type": "string",
+              "enum": [
+                "seed-audio-1-5",
+                "seed-audio-1-5-uncensored"
+              ],
+              "description": "\"seed-audio-1-5\" (default) or \"seed-audio-1-5-uncensored\" (opt-in mature edition, same price; use only when the user asks for uncensored Seed Audio with the Sensitive Content Filter off)."
+            },
+            "prompt": {
+              "type": "string",
+              "maxLength": 10000,
+              "description": "Scene/soundtrack directions or script for \"generate\", or target stems/description for \"separate\" (e.g. \"separate into vocals, music, and sound effects\"). Omit for \"translate\"."
+            },
+            "videoSourceIndex": {
+              "type": "integer",
+              "description": "Source video index (negative for uploads, 0-based for generated). Required for \"translate\"; optional for \"generate\" video scoring."
+            },
+            "reference_video_url": {
+              "type": "string",
+              "description": "REST alternative to videoSourceIndex: retrievable video URL."
+            },
+            "audioSourceIndices": {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "integer"
+              },
+              "description": "Audio reference indices (up to 6 voice/audio clips for \"generate\", or exactly 1 track for \"separate\")."
+            },
+            "reference_audio_urls": {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "string"
+              },
+              "description": "REST alternative to audioSourceIndices: retrievable audio URLs."
+            },
+            "imageSourceIndex": {
+              "type": "integer",
+              "description": "Optional single image reference for \"generate\" (mutually exclusive with video/audio references)."
+            },
+            "reference_image_url": {
+              "type": "string",
+              "description": "REST alternative to imageSourceIndex: retrievable image URL."
+            },
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "video_url",
+                  "subtitles.srt",
+                  "subtitles.jsonl",
+                  "subtitles_source.srt",
+                  "subtitles_source.jsonl"
+                ]
+              },
+              "description": "Extra deliverables: \"video_url\" (muxed MP4, requires video input), target subtitles, or source subtitles (\"translate\" only). Not accepted with \"separate\"."
+            },
+            "dubbing": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Required for operation=\"translate\": target dubbing language and optional glossary/subtitle controls.",
+              "properties": {
+                "targetLanguage": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "glossaries": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "target": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source"
+                    ]
+                  }
+                },
+                "customSubtitleUrl": {
+                  "type": "string"
+                },
+                "dialogueEnhancement": {
+                  "type": "string",
+                  "enum": [
+                    "off",
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                }
+              },
+              "required": [
+                "targetLanguage"
+              ]
+            },
+            "maxBilledSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 360,
+              "description": "Maximum duration cap in seconds for \"generate\" or \"separate\" quoting (up to 360s)."
+            },
+            "outputFormat": {
+              "type": "string",
+              "enum": [
+                "mp3",
+                "wav",
+                "ogg",
+                "pcm"
+              ],
+              "description": "Audio file format; default wav."
+            },
+            "sampleRate": {
+              "type": "integer",
+              "enum": [
+                8000,
+                16000,
+                24000,
+                32000,
+                44100,
+                48000
+              ],
+              "description": "Output sample rate in Hz (ogg requires 48000)."
+            },
+            "speechRate": {
+              "type": "integer",
+              "minimum": -50,
+              "maximum": 100,
+              "description": "generate only: speech rate offset (-50 to 100)."
+            },
+            "pitchRate": {
+              "type": "integer",
+              "minimum": -12,
+              "maximum": 12,
+              "description": "generate only: pitch offset in semitones (-12 to 12)."
+            },
+            "loudnessRate": {
+              "type": "integer",
+              "minimum": -50,
+              "maximum": 100,
+              "description": "generate only: loudness offset (-50 to 100)."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
         }
       }
     }

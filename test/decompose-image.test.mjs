@@ -19,13 +19,15 @@ test('layer decomposition is a separate hosted tool with the original-image sele
   for (const manifest of ['generation-tools', 'openai-tools']) {
     const { tools, schemaRefs } = read(`manifests/${manifest}.json`);
     if (schemaRefs) assert.equal(schemaRefs[name], '../schemas/tools/decompose_image.schema.json');
-    const definition = tools.at(-1).function;
+    const entry = tools.find(t => t.function.name === name);
+    assert.ok(entry, `${name} missing from ${manifest}`);
+    const definition = entry.function;
     assert.equal(definition.name, name);
     assert.equal(definition.description, schema.description);
     for (const [key, value] of Object.entries(definition.parameters)) {
       assert.deepEqual(value, schema[key]);
     }
-    assert.ok(!tools.slice(0, -1).some(t => t.function.parameters.properties.model?.enum?.includes('ming-image-design-layer')));
+    assert.ok(!tools.filter(t => t.function.name !== name).some(t => t.function.parameters.properties.model?.enum?.includes('ming-image-design-layer')));
   }
 });
 
