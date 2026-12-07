@@ -13,9 +13,9 @@
     },
     "duration": {
       "type": "number",
-      "description": "Length in seconds of the new appended segment (NOT total final length). LTX 2-20, Seedance 2.0/Mini 4-15, Seedance 2.5 4-30. Default: 5.",
+      "description": "Length in seconds of the new appended segment (NOT total final length). LTX 2-20, Seedance 2.0/Mini 4-15, Seedance 2.5 4-30, HappyWan and HappyWan Prime 2-45. Default: 5.",
       "minimum": 2,
-      "maximum": 30
+      "maximum": 45
     },
     "videoIndex": {
       "type": "number",
@@ -33,9 +33,11 @@
         "seedance2-5",
         "seedance2-5-flash",
         "seedance2-5-flash-uncensored",
-        "seedance2-5-uncensored"
+        "seedance2-5-uncensored",
+        "happywan",
+        "happywan-prime"
       ],
-      "description": "Which model to use for the new segment. Default: \"auto\" — preserve Seedance for a Seedance base and otherwise use LTX 2.5. Use ltx23 only for explicit rollback. \"seedance2-5\" and \"seedance2-5-uncensored\" (Seedance 2.5 Uncensored, only when requested) support 480p/720p and 4-30s of new footage at 24 fps. \"seedance2-mini-uncensored\" (Seedance 2.0 Mini Uncensored, only when requested) supports the same 480p/720p and 4-15s of new footage as \"seedance2-mini\". Select seedance2-5-flash for Seedance 2.5 Flash at 480p or 720p, with 4 to 30 seconds of video."
+      "description": "Which model to use for the new segment. Default: \"auto\" — preserve Seedance for a Seedance base and otherwise use LTX 2.5. Use ltx23 only for explicit rollback. \"seedance2-5\" and \"seedance2-5-uncensored\" (Seedance 2.5 Uncensored, only when requested) support 480p/720p and 4-30s of new footage at 24 fps. \"seedance2-mini-uncensored\" (Seedance 2.0 Mini Uncensored, only when requested) supports the same 480p/720p and 4-15s of new footage as \"seedance2-mini\". \"happywan\" and \"happywan-prime\" support native video extension at 480p/720p/1080p for 2-45s at 24 fps with optional native audio, MP4/MOV output, and last-frame export. Select seedance2-5-flash for Seedance 2.5 Flash at 480p or 720p, with 4 to 30 seconds of video."
     },
     "keepOriginalAudio": {
       "type": "boolean",

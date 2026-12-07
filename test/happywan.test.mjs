@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const read = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
+
+test('HappyWan and HappyWan Prime extend video generation schemas and stay synced across manifests', () => {
+  const generateVideo = read('schemas/tools/generate_video.schema.json');
+  assert.ok(generateVideo.properties.videoModel.enum.includes('happywan'));
+  assert.ok(generateVideo.properties.videoModel.enum.includes('happywan-prime'));
+  assert.equal(generateVideo.properties.duration.minimum, 2);
+  assert.equal(generateVideo.properties.duration.maximum, 45);
+  assert.ok(generateVideo.properties.ratio.enum.includes('21:9'));
+  assert.deepEqual(generateVideo.properties.referenceTaskType.enum, ['reference', 'edit', 'extend']);
+  assert.ok(!generateVideo.required.includes('referenceTaskType'));
+  assert.match(generateVideo.properties.videoModel.description, /happywan/);
+  assert.match(generateVideo.properties.videoModel.description, /happywan-prime/);
+  assert.match(generateVideo.properties.videoModel.description, /50 images/);
+  assert.match(generateVideo.properties.videoModel.description, /Image 1\/Video 1\/Audio 1/);
+  assert.match(generateVideo.properties.outputFormat.description, /HappyWan/);
+  assert.match(generateVideo.properties.returnLastFrame.description, /HappyWan/);
+
+  const promptDoc = read('prompts/tools/generate_video.json');
+  assert.match(promptDoc.baseDescription, /happywan/);
+  assert.match(promptDoc.baseDescription, /happywan-prime/);
+  assert.ok(promptDoc.parameterDocs.referenceTaskType);
+
+  for (const toolName of ['generate_video', 'animate_photo', 'sound_to_video', 'extend_video']) {
+    const schema = read(`schemas/tools/${toolName}.schema.json`);
+    assert.ok(schema.properties.videoModel.enum.includes('happywan'), `${toolName} missing happywan`);
+    assert.ok(schema.properties.videoModel.enum.includes('happywan-prime'), `${toolName} missing happywan-prime`);
+
+    for (const manifestName of ['generation-tools', 'openai-tools']) {
+      const manifest = read(`manifests/${manifestName}.json`);
+      const entry = manifest.tools.find(t => t.function.name === toolName);
+      assert.ok(entry, `${toolName} missing from ${manifestName}`);
+      assert.equal(entry.function.description, schema.description);
+      assert.deepEqual(entry.function.parameters.properties, schema.properties);
+      assert.deepEqual(entry.function.parameters.required, schema.required);
+      assert.equal(entry.function.parameters.additionalProperties, schema.additionalProperties);
+    }
+  }
+});

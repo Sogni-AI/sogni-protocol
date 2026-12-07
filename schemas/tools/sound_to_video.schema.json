@@ -38,21 +38,22 @@
     },
     "duration": {
       "type": "number",
-      "description": "Video duration in seconds. Default: 5. Per-model range: LTX/WAN 2.2 = 2-20s; Wan 3 = 2-30s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 = 4-30s. For music videos, use the maximum duration the selected model allows because the audio is usually longer than the video limit. Use when the user explicitly requests a specific length. MiniMax H3 FastH3 audio selectors render 124-362 frames on a 17-frame grid at a fixed 24 fps, so the clip runs about 5.2-15.1 seconds and a length outside that window snaps to it; for longer audio pick the window with audioStart.",
+      "description": "Video duration in seconds. Default: 5. Per-model range: LTX/WAN 2.2 = 2-20s; Wan 3 = 2-30s; HappyWan and HappyWan Prime = 2-45s; Seedance 2.0 and Mini = 4-15s; Seedance 2.5 = 4-30s. For music videos, use the maximum duration the selected model allows because the audio is usually longer than the video limit. Use when the user explicitly requests a specific length. MiniMax H3 FastH3 audio selectors render 124-362 frames on a 17-frame grid at a fixed 24 fps, so the clip runs about 5.2-15.1 seconds and a length outside that window snaps to it; for longer audio pick the window with audioStart.",
       "minimum": 2,
-      "maximum": 30
+      "maximum": 45
     },
     "ratio": {
       "type": "string",
       "enum": [
         "adaptive",
+        "21:9",
         "16:9",
         "4:3",
         "1:1",
         "3:4",
         "9:16"
       ],
-      "description": "Wan 3 only. Output ratio; \"adaptive\" derives it from the input."
+      "description": "Wan 3 and HappyWan / HappyWan Prime only (21:9 is supported by HappyWan). Output ratio; \"adaptive\" derives it from the input."
     },
     "watermark": {
       "type": "boolean",
@@ -83,6 +84,8 @@
         "ltx23-a2v",
         "wan3.0-video",
         "wan3.0-spicy-video",
+        "happywan",
+        "happywan-prime",
         "minimax-h3-fasth3-ia2v-turbo",
         "minimax-h3-fasth3-ia2v-turbo-2stage",
         "minimax-h3-fasth3-flfa2v-turbo",
@@ -116,11 +119,11 @@
         "mp4",
         "mov"
       ],
-      "description": "Video container. Defaults to mp4. MOV is supported only by Seedance 2.5; choose it when the user requests MOV for editing."
+      "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5 and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
     },
     "returnLastFrame": {
       "type": "boolean",
-      "description": "Seedance 2.5 only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+      "description": "Seedance 2.5 and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
     },
     "loras": {
       "type": "array",
