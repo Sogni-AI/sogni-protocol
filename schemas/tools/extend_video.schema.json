@@ -37,11 +37,27 @@
         "happywan",
         "happywan-prime"
       ],
-      "description": "Which model to use for the new segment. Default: \"auto\" — preserve Seedance for a Seedance base and otherwise use LTX 2.5. Use ltx23 only for explicit rollback. \"seedance2-5\" and \"seedance2-5-uncensored\" (Seedance 2.5 Uncensored, only when requested) support 480p/720p and 4-30s of new footage at 24 fps. \"seedance2-mini-uncensored\" (Seedance 2.0 Mini Uncensored, only when requested) supports the same 480p/720p and 4-15s of new footage as \"seedance2-mini\". \"happywan\" and \"happywan-prime\" support native video extension at 480p/720p/1080p for 2-45s at 24 fps with optional native audio, MP4/MOV output, and last-frame export. Select seedance2-5-flash for Seedance 2.5 Flash at 480p or 720p, with 4 to 30 seconds of video."
+      "description": "Which model to use for the new segment. Default: \"auto\" — preserve Seedance for a Seedance base and otherwise use LTX 2.5. Use ltx23 only for explicit rollback. \"seedance2-5\" and \"seedance2-5-uncensored\" (Seedance 2.5 Uncensored, only when requested) support 480p/720p and 4-30s of new footage at 24 fps. \"seedance2-mini-uncensored\" (Seedance 2.0 Mini Uncensored, only when requested) supports the same 480p/720p and 4-15s of new footage as \"seedance2-mini\". \"happywan\" and \"happywan-prime\" support native forward, backward, and bidirectional video extension (referenceTaskType=\"extend\") at 480p/720p/1080p for 2-45s at 24 fps with optional native audio, MP4/MOV output, and last-frame export. Select seedance2-5-flash for Seedance 2.5 Flash at 480p or 720p, with 4 to 30 seconds of video."
     },
     "keepOriginalAudio": {
       "type": "boolean",
       "description": "Has no effect for extend_video (the new segment is appended after the base, so the base audio is always preserved through the original portion and the new segment carries its own audio). Reserved for parity with replace_video_segment."
+    },
+    "generateAudio": {
+      "type": "boolean",
+      "description": "Whether the extended video should include generated/native audio. Omit to include audio by default; set false only when the user explicitly asks for silent output or no audio."
+    },
+    "outputFormat": {
+      "type": "string",
+      "enum": [
+        "mp4",
+        "mov"
+      ],
+      "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5 and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
+    },
+    "returnLastFrame": {
+      "type": "boolean",
+      "description": "Seedance 2.5 and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
     }
   },
   "required": [

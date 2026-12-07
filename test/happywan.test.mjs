@@ -20,12 +20,35 @@ test('HappyWan and HappyWan Prime extend video generation schemas and stay synce
   assert.match(generateVideo.properties.outputFormat.description, /HappyWan/);
   assert.match(generateVideo.properties.returnLastFrame.description, /HappyWan/);
 
+  const animatePhoto = read('schemas/tools/animate_photo.schema.json');
+  assert.deepEqual(animatePhoto.properties.outputFormat.enum, ['mp4', 'mov']);
+  assert.equal(animatePhoto.properties.returnLastFrame.type, 'boolean');
+
+  const videoToVideo = read('schemas/tools/video_to_video.schema.json');
+  assert.equal(videoToVideo.properties.duration.maximum, 45);
+  assert.match(videoToVideo.properties.outputFormat.description, /HappyWan/);
+  assert.match(videoToVideo.properties.returnLastFrame.description, /HappyWan/);
+
+  const extendVideo = read('schemas/tools/extend_video.schema.json');
+  assert.equal(extendVideo.properties.duration.maximum, 45);
+  assert.match(extendVideo.properties.videoModel.description, /forward, backward, and bidirectional/);
+  assert.deepEqual(extendVideo.properties.outputFormat.enum, ['mp4', 'mov']);
+  assert.equal(extendVideo.properties.returnLastFrame.type, 'boolean');
+  assert.equal(extendVideo.properties.generateAudio.type, 'boolean');
+
   const promptDoc = read('prompts/tools/generate_video.json');
   assert.match(promptDoc.baseDescription, /happywan/);
   assert.match(promptDoc.baseDescription, /happywan-prime/);
   assert.ok(promptDoc.parameterDocs.referenceTaskType);
 
-  for (const toolName of ['generate_video', 'animate_photo', 'sound_to_video', 'extend_video']) {
+  for (const toolName of [
+    'generate_video',
+    'animate_photo',
+    'sound_to_video',
+    'video_to_video',
+    'extend_video',
+    'replace_video_segment'
+  ]) {
     const schema = read(`schemas/tools/${toolName}.schema.json`);
     assert.ok(schema.properties.videoModel.enum.includes('happywan'), `${toolName} missing happywan`);
     assert.ok(schema.properties.videoModel.enum.includes('happywan-prime'), `${toolName} missing happywan-prime`);
