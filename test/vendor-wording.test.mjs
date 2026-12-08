@@ -10,7 +10,10 @@ const DISALLOWED_PATTERNS = [
   /\bModelArk\b/i,
   /\bVolcengine\b/i,
   /\bRunware\b/i,
-  /\bBytePlus\b/i
+  /\bBytePlus\b/i,
+  /\bMioRouter\b/i,
+  /\bmtree\b/i,
+  /\bStrawberry1\.0\b/i
 ];
 
 function walkJsonFiles(dir) {
