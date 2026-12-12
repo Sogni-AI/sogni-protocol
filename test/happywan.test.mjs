@@ -15,6 +15,8 @@ test('HappyWan, HappyWan Prime, and Uncensored variants extend video generation 
   assert.ok(generateVideo.properties.ratio.enum.includes('21:9'));
   assert.deepEqual(generateVideo.properties.referenceTaskType.enum, ['reference', 'edit', 'extend']);
   assert.ok(!generateVideo.required.includes('referenceTaskType'));
+  assert.match(generateVideo.properties.referenceTaskType.description, /reference videos only/i);
+  assert.match(generateVideo.properties.referenceTaskType.description, /no reference images or audio/i);
   assert.match(generateVideo.properties.videoModel.description, /happywan/);
   assert.match(generateVideo.properties.videoModel.description, /happywan-prime/);
   assert.match(generateVideo.properties.videoModel.description, /happywan-uncensored/);
@@ -47,6 +49,8 @@ test('HappyWan, HappyWan Prime, and Uncensored variants extend video generation 
   assert.match(promptDoc.baseDescription, /happywan-uncensored/);
   assert.match(promptDoc.baseDescription, /happywan-prime-uncensored/);
   assert.ok(promptDoc.parameterDocs.referenceTaskType);
+  assert.match(promptDoc.parameterDocs.referenceTaskType, /reference videos only/i);
+  assert.match(promptDoc.parameterDocs.referenceTaskType, /no reference images or audio/i);
 
   for (const toolName of [
     'generate_video',
