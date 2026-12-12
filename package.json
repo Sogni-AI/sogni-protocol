@@ -29,7 +29,8 @@
     "enums/",
     "catalogs/",
     "version.json",
-    "README.md"
+    "README.md",
+    "llms.txt"
   ],
   "exports": {
     "./package.json": "./package.json",

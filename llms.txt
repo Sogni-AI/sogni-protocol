@@ -1,0 +1,23 @@
+# @sogni-ai/sogni-protocol
+
+> Language-neutral protocol artifacts for the Sogni AI ecosystem: JSON Schemas, OpenAI tool manifests, prompt contracts, enums, and model/preset catalogs. Zero runtime dependencies and no build step.
+
+- Install: `npm install @sogni-ai/sogni-protocol`
+- Repository: https://github.com/Sogni-AI/sogni-protocol
+- npm: https://www.npmjs.com/package/@sogni-ai/sogni-protocol
+
+## Documentation & Platform Indexes
+
+- [README](./README.md): Artifact layout, versioning policy (`version.json#protocolVersion`), and TypeScript/Swift/Python consumption examples.
+- [Sogni Documentation Index (docs.sogni.ai/llms.txt)](https://docs.sogni.ai/llms.txt): Full Markdown documentation index for APIs, MCP, SDKs, and models.
+- [REST API Reference](https://docs.sogni.ai/api-reference/index.md): Public REST API endpoints aligned with these schemas.
+- [Sogni Platform Overview (www.sogni.ai/llms.txt)](https://www.sogni.ai/llms.txt): Products, models, and SuperApps.
+
+## Protocol Artifacts
+
+- [`version.json`](./version.json): Semver `protocolVersion` for cross-SDK compatibility checks.
+- [`schemas/`](./schemas/): JSON Schemas for hosted tools (`schemas/tools/`), errors, chat-run/workflow events, durable workflows, and storyboards.
+- [`manifests/`](./manifests/): OpenAI-compatible function manifests (`openai-tools.json`, `generation-tools.json`, `composition-tools.json`, `app-tools.json`) and MCP tool manifest (`mcp-tools.json`).
+- [`prompts/`](./prompts/): Per-tool `PromptContract` JSON descriptions and parameter docstrings (`prompts/tools/*.json`).
+- [`enums/`](./enums/): Canonical tool names, chat-run lifecycle statuses, waiting reasons, and billing token types.
+- [`catalogs/`](./catalogs/): Quality presets and model capability tables.
