@@ -11,6 +11,11 @@ const SEEDANCE_26_SELECTORS = [
   'seedance2-6-uncensored'
 ];
 
+test('protocolVersion includes the Seedance 2.6 selectors introduced in 8.7.0', () => {
+  const [major, minor] = read('version.json').protocolVersion.split('.').map(Number);
+  assert.ok(major > 8 || (major === 8 && minor >= 7));
+});
+
 test('Seedance 2.6 family registers canonical reference limits in catalogs/seedance-reference-limits.json', () => {
   const catalog = read('catalogs/seedance-reference-limits.json');
   assert.deepEqual(catalog.perModel['seedance-2-6'], {

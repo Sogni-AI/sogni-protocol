@@ -384,11 +384,11 @@
                 "mp4",
                 "mov"
               ],
-              "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
+              "description": "Default mp4. Choose MOV on request for editing with Seedance 2.5, Seedance 2.6 or HappyWan / HappyWan Prime."
             },
             "returnLastFrame": {
               "type": "boolean",
-              "description": "Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+              "description": "Seedance 2.5, Seedance 2.6 and HappyWan / HappyWan Prime only. True exports lastFrameUrl as a separate image for the next clip. Default false. No automatic extension."
             },
             "referenceVideoCompression": {
               "type": "string",
@@ -1288,11 +1288,11 @@
                 "mp4",
                 "mov"
               ],
-              "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
+              "description": "Default mp4. Choose MOV on request for editing with Seedance 2.5, Seedance 2.6 or HappyWan / HappyWan Prime."
             },
             "returnLastFrame": {
               "type": "boolean",
-              "description": "Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+              "description": "Seedance 2.5, Seedance 2.6 and HappyWan / HappyWan Prime only. True exports lastFrameUrl as a separate image for the next clip. Default false. No automatic extension."
             },
             "controlStrength": {
               "type": "number",
@@ -1642,11 +1642,11 @@
                 "mp4",
                 "mov"
               ],
-              "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
+              "description": "Default mp4. Choose MOV on request for editing with Seedance 2.5, Seedance 2.6 or HappyWan / HappyWan Prime."
             },
             "returnLastFrame": {
               "type": "boolean",
-              "description": "Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+              "description": "Seedance 2.5, Seedance 2.6 and HappyWan / HappyWan Prime only. True exports lastFrameUrl as a separate image for the next clip. Default false. No automatic extension."
             },
             "loras": {
               "type": "array",
@@ -1735,11 +1735,11 @@
                 "mp4",
                 "mov"
               ],
-              "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
+              "description": "Default mp4. Choose MOV on request for editing with Seedance 2.5, Seedance 2.6 or HappyWan / HappyWan Prime."
             },
             "returnLastFrame": {
               "type": "boolean",
-              "description": "Seedance 2.5, Seedance 2.6, and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+              "description": "Seedance 2.5, Seedance 2.6 and HappyWan / HappyWan Prime only. True exports lastFrameUrl as a separate image for the next clip. Default false. No automatic extension."
             }
           },
           "required": [
