@@ -44,6 +44,21 @@ test('Seedance 2.6 family registers canonical reference limits in catalogs/seeda
   });
 });
 
+test('Seedance 2.6 shares the 2.5 tool guidance for one-call 30s clips, exports and the animate_photo exclusion', () => {
+  const animatePhoto = read('schemas/tools/animate_photo.schema.json');
+  assert.match(animatePhoto.description, /seedance2-5-uncensored, or any Seedance 2\.6 selector\./);
+  assert.match(animatePhoto.properties.outputFormat.description, /Seedance 2\.6/);
+  assert.match(animatePhoto.properties.returnLastFrame.description, /Seedance 2\.6/);
+  assert.match(read('schemas/tools/generate_video.schema.json').description, /4-30s on seedance2-5, seedance2-5-uncensored and Seedance 2\.6/);
+  assert.match(read('schemas/tools/sound_to_video.schema.json').description, /Seedance 2\.5\/2\.6 render up to 30s in one call/);
+
+  for (const manifestName of ['generation-tools', 'openai-tools']) {
+    const entry = read(`manifests/${manifestName}.json`).tools.find(t => t.function.name === 'animate_photo');
+    assert.equal(entry.function.description, animatePhoto.description);
+    assert.deepEqual(entry.function.parameters.properties, animatePhoto.properties);
+  }
+});
+
 test('Seedance 2.6 family extends video tool schemas and stays synced across hosted manifests', () => {
   const generateVideo = read('schemas/tools/generate_video.schema.json');
   assert.match(generateVideo.properties.videoModel.description, /seedance2-6/);
