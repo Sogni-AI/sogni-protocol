@@ -23,9 +23,9 @@ const V2_MODEL_IDS = [
   'dark_beast_krea2_general_edit_v2'
 ];
 
-test('protocolVersion is bumped to 8.6.0 for Krea 2 Edit V2 additive selectors', () => {
-  const version = read('version.json');
-  assert.equal(version.protocolVersion, '8.6.0');
+test('protocolVersion includes the Krea 2 Edit V2 selectors introduced in 8.6.0', () => {
+  const [major, minor] = read('version.json').protocolVersion.split('.').map(Number);
+  assert.ok(major > 8 || (major === 8 && minor >= 6));
 });
 
 test('edit_image schema and both hosted manifests expose all 4 V2 selectors alongside legacy v1.2 selectors', () => {

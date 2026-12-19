@@ -13,7 +13,7 @@
     },
     "duration": {
       "type": "number",
-      "description": "Length in seconds of the new appended segment (NOT total final length). LTX 2-20, Seedance 2.0/Mini 4-15, Seedance 2.5 4-30, HappyWan and HappyWan Prime 2-45. Default: 5.",
+      "description": "Length in seconds of the new appended segment (NOT total final length). LTX 2-20, Seedance 2.0/Mini 4-15, Seedance 2.5 and Seedance 2.6 4-30, HappyWan and HappyWan Prime 2-45. Default: 5.",
       "minimum": 2,
       "maximum": 45
     },
@@ -34,12 +34,16 @@
         "seedance2-5-flash",
         "seedance2-5-flash-uncensored",
         "seedance2-5-uncensored",
+        "seedance2-6",
+        "seedance2-6-flash",
+        "seedance2-6-flash-uncensored",
+        "seedance2-6-uncensored",
         "happywan",
         "happywan-prime",
         "happywan-uncensored",
         "happywan-prime-uncensored"
       ],
-      "description": "Which model to use for the new segment. Default: \"auto\" — preserve Seedance for a Seedance base and otherwise use LTX 2.5. Use ltx23 only for explicit rollback. \"seedance2-5\" and \"seedance2-5-uncensored\" (Seedance 2.5 Uncensored, only when requested) support 480p/720p and 4-30s of new footage at 24 fps. \"seedance2-mini-uncensored\" (Seedance 2.0 Mini Uncensored, only when requested) supports the same 480p/720p and 4-15s of new footage as \"seedance2-mini\". \"happywan\", \"happywan-prime\", \"happywan-uncensored\" (HappyWan Uncensored, only when requested), and \"happywan-prime-uncensored\" (HappyWan Prime Uncensored, only when requested) support native forward, backward, and bidirectional video extension (referenceTaskType=\"extend\") at 480p/720p/1080p for 2-45s at 24 fps with optional native audio, MP4/MOV output, and last-frame export. Select seedance2-5-flash for Seedance 2.5 Flash at 480p or 720p, with 4 to 30 seconds of video."
+      "description": "Which model to use for the new segment. Default: \"auto\" — preserve Seedance for a Seedance base and otherwise use LTX 2.5. Use ltx23 only for explicit rollback. \"seedance2-5\" and \"seedance2-5-uncensored\" (Seedance 2.5 Uncensored, only when requested) support 480p/720p and 4-30s of new footage at 24 fps. \"seedance2-mini-uncensored\" (Seedance 2.0 Mini Uncensored, only when requested) supports the same 480p/720p and 4-15s of new footage as \"seedance2-mini\". \"happywan\", \"happywan-prime\", \"happywan-uncensored\" (HappyWan Uncensored, only when requested), and \"happywan-prime-uncensored\" (HappyWan Prime Uncensored, only when requested) support native forward, backward, and bidirectional video extension (referenceTaskType=\"extend\") at 480p/720p/1080p for 2-45s at 24 fps with optional native audio, MP4/MOV output, and last-frame export. Select seedance2-5-flash for Seedance 2.5 Flash at 480p or 720p, with 4 to 30 seconds of video. \"seedance2-6\" and \"seedance2-6-uncensored\" (Seedance 2.6 Uncensored, only when requested) support 720p/1080p/4K (no 480p) and 4-30s of new footage at 24 fps with MP4/MOV output and last-frame export. \"seedance2-6-flash\" and \"seedance2-6-flash-uncensored\" (Seedance 2.6 Flash Uncensored, only when requested) support 720p/1080p (no 480p, no 4K) and 4-30s of new footage at 24 fps."
     },
     "keepOriginalAudio": {
       "type": "boolean",
@@ -55,11 +59,11 @@
         "mp4",
         "mov"
       ],
-      "description": "Video container. Defaults to mp4. MOV is supported by Seedance 2.5 and HappyWan / HappyWan Prime; choose it when the user requests MOV for editing."
+      "description": "Default mp4. Choose MOV on request for editing with Seedance 2.5, Seedance 2.6 or HappyWan / HappyWan Prime."
     },
     "returnLastFrame": {
       "type": "boolean",
-      "description": "Seedance 2.5 and HappyWan / HappyWan Prime only. Set true to export a separate image of the final frame alongside the video. The result includes lastFrameUrl, which can be used as the first-frame image for a subsequent clip. Defaults to false; this does not extend the video automatically."
+      "description": "Seedance 2.5, Seedance 2.6 and HappyWan / HappyWan Prime only. True exports lastFrameUrl as a separate image for the next clip. Default false. No automatic extension."
     }
   },
   "required": [
