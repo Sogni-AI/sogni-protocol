@@ -66,9 +66,9 @@ test('Seedance 2.6 family extends video tool schemas and stays synced across hos
   assert.match(generateVideo.properties.videoModel.description, /seedance2-6-flash/);
   assert.match(generateVideo.properties.videoModel.description, /seedance2-6-flash-uncensored/);
   assert.match(generateVideo.properties.videoModel.description, /no 480p/i);
-  assert.match(generateVideo.properties.videoModel.description, /no 480p, no 4K/i);
+  assert.match(generateVideo.properties.videoModel.description, /Seedance 2\.6 Flash — 480p, 720p, or 1080p \(no 4K; default 720p\)/);
   assert.match(generateVideo.properties.targetResolution.description, /Seedance 2\.6 and 2\.6 Uncensored support 720p\/1080p\/4K/);
-  assert.match(generateVideo.properties.targetResolution.description, /Seedance 2\.6 Flash and 2\.6 Flash Uncensored support 720p\/1080p/);
+  assert.match(generateVideo.properties.targetResolution.description, /Seedance 2\.6 Flash and 2\.6 Flash Uncensored support 480p\/720p\/1080p \(no 4K\)/);
   assert.match(generateVideo.properties.outputFormat.description, /Seedance 2\.6/);
   assert.match(generateVideo.properties.returnLastFrame.description, /Seedance 2\.6/);
 
