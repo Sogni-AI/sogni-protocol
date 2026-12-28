@@ -94,8 +94,8 @@
     "maxBilledSeconds": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 360,
-      "description": "Maximum duration cap in seconds for \"generate\" or \"separate\" quoting (up to 360s)."
+      "maximum": 2160,
+      "description": "Maximum duration cap in seconds for \"generate\" (1-360s) or \"separate\" (1-2160s combined across up to 6 stems)."
     },
     "outputFormat": {
       "type": "string",
