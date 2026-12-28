@@ -25,10 +25,14 @@ test('Seed TTS 3.0 extends generate_speech while keeping Qwen3-TTS default and s
   for (const key of ['speechDelivery', 'speechCaptions', 'privateVoiceId', 'inputFormat']) {
     assert.ok(schema.properties[key], `missing ${key}`);
   }
+  assert.ok(schema.properties.prompt.description.includes('[whispering]'), 'must cite valid [whispering] tag');
+  assert.ok(!schema.properties.prompt.description.includes('[whispers]'), 'must not cite invalid [whispers] tag');
 });
 
 test('SAM 3.1 Video (segment_video) and Seed Audio 1.5 (generate_audio) are registered in manifests and enums', () => {
   const names = read('enums/tool-names.json');
+  const audioSchema = read('schemas/tools/generate_audio.schema.json');
+  assert.equal(audioSchema.properties.maxBilledSeconds.maximum, 2160);
   for (const toolName of ['segment_video', 'generate_audio']) {
     for (const key of ['all', 'hosted']) {
       assert.equal(names[key].filter(n => n === toolName).length, 1);
