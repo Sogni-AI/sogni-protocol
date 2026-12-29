@@ -174,10 +174,10 @@
       "type": "string",
       "enum": [
         "off",
-        "light",
-        "heavy"
+        "conservative",
+        "standard"
       ],
-      "description": "Optional ForecastCache step-caching preset for MiniMax H3 Control (minimax-h3-control, 40 steps). \"off\" (default when omitted) runs full 40-step denoising with no price change. \"light\" speeds up rendering with a 35% cost discount; \"heavy\" gives a larger speedup with a 40% cost discount. Only \"off\" or omitted is valid on other video-to-video models."
+      "description": "Optional ForecastCache step-caching preset for MiniMax H3 Control (minimax-h3-control, 40 steps). \"off\" (default when omitted) runs full 40-step denoising with no price change. \"conservative\" speeds up rendering with a 35% cost discount; \"standard\" gives a larger speedup with a 40% cost discount. Only \"off\" or omitted is valid on other video-to-video models."
     }
   },
   "required": [

@@ -10,7 +10,7 @@ test('forecastCache extends MiniMax H3 Standard and Control video schemas and st
     const prop = schema.properties.forecastCache;
     assert.ok(prop, `${toolName} schema missing forecastCache`);
     assert.equal(prop.type, 'string');
-    assert.deepEqual(prop.enum, ['off', 'light', 'heavy']);
+    assert.deepEqual(prop.enum, ['off', 'conservative', 'standard']);
     assert.equal(schema.required.includes('forecastCache'), false, `${toolName} forecastCache must remain optional`);
 
     for (const manifestName of ['generation-tools', 'openai-tools']) {
