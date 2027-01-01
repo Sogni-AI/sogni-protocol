@@ -11,7 +11,7 @@ test('HappyWan, HappyWan Prime, and Uncensored variants extend video generation 
   assert.ok(generateVideo.properties.videoModel.enum.includes('happywan-uncensored'));
   assert.ok(generateVideo.properties.videoModel.enum.includes('happywan-prime-uncensored'));
   assert.equal(generateVideo.properties.duration.minimum, 2);
-  assert.equal(generateVideo.properties.duration.maximum, 45);
+  assert.match(generateVideo.properties.duration.description, /HappyWan.*2-45s/);
   assert.ok(generateVideo.properties.ratio.enum.includes('21:9'));
   assert.deepEqual(generateVideo.properties.referenceTaskType.enum, ['reference', 'edit', 'extend']);
   assert.ok(!generateVideo.required.includes('referenceTaskType'));
